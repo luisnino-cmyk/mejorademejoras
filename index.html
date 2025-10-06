@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiencia Empresarial – Candidatos Presidencia Colombia 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:"Segoe UI",Arial,sans-serif;background:#f5f7fa;color:#111827;line-height:1.5}
+    header{background:#0f172a;color:#fff;text-align:center;padding:2rem 1rem;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+    header h1{font-size:2rem;margin-bottom:.4rem}
+    header p{color:#94a3b8;font-size:.95rem}
+    main{max-width:1200px;margin:auto;padding:1.5rem}
+    .grid{display:grid;gap:1.5rem}
+    @media(min-width:900px){.grid{grid-template-columns:1.3fr 1fr}}
+    section{background:#fff;padding:1.2rem;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+    h2{font-size:1.1rem;margin-bottom:.8rem;color:#1e293b}
+    input[type=text]{width:100%;padding:.6rem .8rem;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:.8rem}
+    .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.6rem}
+    .cand{padding:.7rem;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;text-align:center;transition:.2s}
+    .cand:hover{background:#f1f5f9}
+    .cand.sel{background:#e0f2fe;border-color:#38bdf8}
+    .cand .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+    .weights{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin-top:.6rem}
+    label{font-size:.85rem;color:#475569}
+    input[type=range]{width:100%}
+    table{width:100%;border-collapse:collapse;margin-top:.6rem;font-size:.85rem}
+    th,td{border-bottom:1px solid #e2e8f0;padding:.5rem;text-align:left}
+    th{background:#f1f5f9}
+    tbody tr:hover{background:#f9fafb}
+    .chartBox{height:420px}
+    button{cursor:pointer;border:0;border-radius:6px;padding:.5rem .8rem;background:#3b82f6;color:#fff;font-weight:600;transition:.2s}
+    button:hover{background:#2563eb}
+    button.ghost{background:#e2e8f0;color:#111827}
+    .photos{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1rem;justify-content:center}
+    .photo-card{width:160px;text-align:center;border-radius:10px;padding:.5rem;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08);cursor:pointer}
+    .photo-card img{width:100%;height:170px;object-fit:cover;border-radius:8px;border:3px solid transparent;transition:.3s}
+    .photo-card:hover img{transform:scale(1.05)}
+    .photo-card h4{margin-top:.4rem;font-size:.9rem}
+    /* Modal */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;visibility:hidden;opacity:0;transition:.3s}
+    .modal.show{visibility:visible;opacity:1}
+    .modal-content{background:#fff;border-radius:12px;max-width:500px;padding:1.2rem;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3);position:relative}
+    .modal-content img{width:100%;max-height:400px;object-fit:cover;border-radius:10px;border:4px solid transparent}
+    .modal-content h3{margin-top:.8rem;font-size:1.2rem}
+    .modal-content p{margin-top:.4rem;color:#475569;font-size:.9rem}
+    .close-btn{position:absolute;top:10px;right:10px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-weight:bold;cursor:pointer}
+    .close-btn:hover{background:#dc2626}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Experiencia Empresarial – Candidatos Presidencia Colombia 2026</h1>
+    <p>Comparador interactivo de <strong>Empresas</strong>, <strong>Productos</strong>, <strong>Riqueza</strong> y <strong>Gestión</strong>.</p>
+  </header>
+
+  <main>
+    <div class="grid">
+      <section>
+        <h2>Selecciona candidatos y ajusta pesos</h2>
+        <input type="text" id="buscar" placeholder="Buscar candidato...">
+        <div class="list" id="listaCandidatos"></div>
+        <div style="display:flex;gap:10px;margin-top:10px;">
+          <button id="selectAll" class="ghost">Seleccionar todos</button>
+          <button id="clearSel" class="ghost">Limpiar selección</button>
+        </div>
+        <div class="weights">
+          <div>
+            <label>Empresas <input type="range" id="wEmp" min="0" max="100" value="30"></label>
+            <label>Productos <input type="range" id="wPro" min="0" max="100" value="30"></label>
+          </div>
+          <div>
+            <label>Riqueza <input type="range" id="wRiq" min="0" max="100" value="30"></label>
+            <label>Gestión <input type="range" id="wGes" min="0" max="100" value="10"></label>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Comparación visual</h2>
+        <div class="chartBox"><canvas id="grafico"></canvas></div>
+      </section>
+    </div>
+
+    <section>
+      <h2>Tabla comparativa</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Candidato</th><th>Empresas</th><th>Productos</th><th>Riqueza</th><th>Gestión</th><th>Promedio</th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Fotos de los candidatos seleccionados</h2>
+      <div class="photos" id="fotos"></div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content" id="modalContent">
+      <button class="close-btn" id="closeModal">×</button>
+      <img id="modalImg" src="" alt="">
+      <h3 id="modalName"></h3>
+      <p id="modalDesc"></p>
+    </div>
+  </div>
+
+  <script>
+  const datos=[
+    {nombre:"Abelardo de la Espriella",color:"#9333ea",empresas:10,productos:10,riqueza:9,gestion:8,
+     foto:"https://upload.wikimedia.org/wikipedia/commons/5/5b/Abelardo_De_La_Espriella_%28cropped%29.jpg",
+     desc:"Abogado y empresario. Fundador de De la Espriella Lawyers, marcas de licores, moda y construcción."},
+    {nombre:"Daniel Quintero",color:"#2563eb",empresas:10,productos:4,riqueza:4,gestion:5,
+     foto:"https://upload.wikimedia.org/wikipedia/commons/a/ae/Daniel_Quintero_Calle.jpg",
+     desc:"Ingeniero y exalcalde de Medellín. Promotor del ecosistema Valle del Software."},
+    {nombre:"Miguel Uribe Londoño",color:"#22c55e",empresas:10,productos:0,riqueza:5,gestion:5,
+     foto:"https://upload.wikimedia.org/wikipedia/commons/d/db/Miguel_Uribe_Turia_2023.jpg",
+     desc:"Economista y político. Experiencia en el sector automotriz y gremios agrícolas."},
+    {nombre:"David Luna",color:"#ef4444",empresas:0,productos:7,riqueza:2,gestion:5,
+     foto:"https://upload.wikimedia.org/wikipedia/commons/a/af/David_Luna_S%C3%A1nchez.jpg",
+     desc:"Exministro TIC y líder en innovación digital y tecnología."},
+    {nombre:"María F. Cabal",color:"#f59e0b",empresas:10,productos:4,riqueza:5,gestion:6,
+     foto:"https://upload.wikimedia.org/wikipedia/commons/4/4b/Maria_Fernanda_Cabal_2021.jpg",
+     desc:"Empresaria agropecuaria y fundadora de STC Viajes. Presidenta de Fundagán."},
+    {nombre:"Vicky Dávila",color:"#ec4899",empresas:0,productos:7,riqueza:2,gestion:7,
+     foto:"https://upload.wikimedia.org/wikipedia/commons/5/59/Vicky_Davila_2019.jpg",
+     desc:"Periodista y directora de medios. Reconocida por investigaciones de alto impacto."},
+    {nombre:"Juan C. Pinzón",color:"#eab308",empresas:0,productos:7,riqueza:2,gestion:7,
+     foto:"https://upload.wikimedia.org/wikipedia/commons/f/f0/Juan_Carlos_Pinz%C3%B3n_2018.jpg",
+     desc:"Exministro de Defensa, embajador y directivo en banca internacional."},
+    {nombre:"Roy Barreras",color:"#10b981",empresas:10,productos:4,riqueza:5,gestion:6,
+     foto:"https://upload.wikimedia.org/wikipedia/commons/f/f0/Roy_Barreras_2022.jpg",
+     desc:"Médico y político. Fundador de clínicas e inmobiliarias, presidente del Senado."},
+    {nombre:"Claudia López",color:"#fb923c",empresas:0,productos:7,riqueza:2,gestion:5,
+     foto:"https://upload.wikimedia.org/wikipedia/commons/6/6b/Claudia_L%C3%B3pez_2020.jpg",
+     desc:"Exalcaldesa de Bogotá y senadora. Experta en políticas públicas."},
+    {nombre:"Sergio Fajardo",color:"#06b6d4",empresas:0,productos:7,riqueza:2,gestion:5,
+     foto:"https://upload.wikimedia.org/wikipedia/commons/3/37/Sergio_Fajardo_2018.jpg",
+     desc:"Matemático y político. Exgobernador de Antioquia, defensor de la educación."},
+    {nombre:"Carolina Corcho",color:"#be185d",empresas:0,productos:10,riqueza:2,gestion:5,
+     foto:"https://upload.wikimedia.org/wikipedia/commons/0/0f/Carolina_Corcho_Mej%C3%ADa.jpg",
+     desc:"Médica y exministra de Salud. Impulsora de la Ley Estatutaria de Salud."},
+    {nombre:"Iván Cepeda",color:"#7c3aed",empresas:0,productos:10,riqueza:2,gestion:5,
+     foto:"https://upload.wikimedia.org/wikipedia/commons/b/bd/Ivan_Cepeda_Castro_2020.jpg",
+     desc:"Senador y defensor de derechos humanos, fundador del MOVICE."}
+  ];
+
+  let seleccion=new Set([0,1,2]);
+  let grafico;
+  const pesos={empresas:30,productos:30,riqueza:30,gestion:10};
+
+  function promedio(c){
+    const sum=pesos.empresas+pesos.productos+pesos.riqueza+pesos.gestion;
+    return ((c.empresas*pesos.empresas+c.productos*pesos.productos+c.riqueza*pesos.riqueza+c.gestion*pesos.gestion)/sum).toFixed(1);
+  }
+
+  function renderLista(){
+    const q=document.getElementById("buscar").value.toLowerCase();
+    const cont=document.getElementById("listaCandidatos");
+    cont.innerHTML="";
+    datos.forEach((c,i)=>{
+      if(!c.nombre.toLowerCase().includes(q))return;
+      const div=document.createElement("div");
+      div.className="cand"+(seleccion.has(i)?" sel":"");
+      div.innerHTML=`<span class="dot" style="background:${c.color}"></span>${c.nombre}`;
+      div.onclick=()=>{seleccion.has(i)?seleccion.delete(i):seleccion.add(i);renderTodo();}
+      cont.appendChild(div);
+    });
+  }
+
+  function renderTabla(){
+    const t=document.getElementById("tabla");
+    t.innerHTML="";
+    [...seleccion].forEach(i=>{
+      const c=datos[i];
+      const tr=document.createElement("tr");
+      tr.innerHTML=`
+        <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c.color};margin-right:6px"></span>${c.nombre}</td>
+        <td>${c.empresas}</td><td>${c.productos}</td><td>${c.riqueza}</td><td>${c.gestion}</td>
+        <td><strong>${promedio(c)}</strong></td>`;
+      t.appendChild(tr);
+    });
+  }
+
+  function renderFotos(){
+    const cont=document.getElementById("fotos");
+    cont.innerHTML="";
+    [...seleccion].forEach(i=>{
+      const c=datos[i];
+      const div=document.createElement("div");
+      div.className="photo-card";
+      div.innerHTML=`<img src="${c.foto}" alt="${c.nombre}" style="border-color:${c.color}">
+                     <h4>${c.nombre}</h4>`;
+      div.onclick=()=>abrirModal(c);
+      cont.appendChild(div);
+    });
+  }
+
+  function renderGrafico(){
+    const ctx=document.getElementById("grafico").getContext("2d");
+    if(grafico)grafico.destroy();
+    const cand=[...seleccion].map(i=>datos[i]);
+    const datasets=cand.map(c=>({
+      label:c.nombre,
+      data:[c.empresas,c.productos,c.riqueza,c.gestion],
+      borderColor:c.color,backgroundColor:c.color+"33",borderWidth:2,pointBackgroundColor:c.color
+    }));
+    grafico=new Chart(ctx,{type:"radar",data:{labels:["Empresas","Productos","Riqueza","Gestión"],datasets},
+      options:{scales:{r:{min:0,max:10,ticks:{stepSize:2},grid:{color:"#cbd5e1"}}},
+               plugins:{legend:{position:"bottom"}}}});
+  }
+
+  // --- Modal ---
+  function abrirModal(c){
+    document.getElementById("modalImg").src=c.foto;
+    document.getElementById("modalName").textContent=c.nombre;
+    document.getElementById("modalDesc").textContent=c.desc;
+    document.getElementById("modalImg").style.borderColor=c.color;
+    document.getElementById("modal").classList.add("show");
+  }
+  document.getElementById("closeModal").onclick=()=>document.getElementById("modal").classList.remove("show");
+  document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")document.getElementById("modal").classList.remove("show");};
+
+  function renderTodo(){renderLista();renderTabla();renderFotos();renderGrafico();}
+
+  document.getElementById("buscar").oninput=renderLista;
+  document.getElementById("selectAll").onclick=()=>{datos.forEach((_,i)=>seleccion.add(i));renderTodo();}
+  document.getElementById("clearSel").onclick=()=>{seleccion.clear();renderTodo();}
+  ["wEmp","wPro","wRiq","wGes"].forEach(id=>{
+    document.getElementById(id).oninput=e=>{
+      const v=parseInt(e.target.value);
+      if(id==="wEmp")pesos.empresas=v;
+      if(id==="wPro")pesos.productos=v;
+      if(id==="wRiq")pesos.riqueza=v;
+      if(id==="wGes")pesos.gestion=v;
+      renderGrafico();renderTabla();
+    };
+  });
+
+  renderTodo();
+  </script>
+</body>
+</html>
